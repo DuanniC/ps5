@@ -91,13 +91,6 @@ dialog .row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 <main>
   <header><span class="sym">♡ ✧ ♡</span><h1>controle do ps5</h1><p class="sub">quem está com o ps5, há quantos dias e quando precisa devolver.</p><p class="hint dbstat" style="margin-top:8px"></p></header>
 
-  <section class="card">
-    <h2>Nomes</h2>
-    <div class="names">
-      <div class="na"><label for="nA">Pessoa 1</label><input type="text" id="nA" maxlength="20"></div>
-      <div class="nb"><label for="nB">Pessoa 2</label><input type="text" id="nB" maxlength="20"></div>
-    </div>
-  </section>
 
   <section id="current"></section>
 
@@ -110,6 +103,7 @@ dialog .row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
     <h2>Histórico por períodos</h2>
     <div class="cols" id="history"></div>
   </section>
+  <footer style="text-align:center"><button type="button" class="ghost" id="openNames" style="border-color:transparent;opacity:.7">✎ editar nomes</button></footer>
 </main>
 
 <dialog id="dlg">
@@ -127,6 +121,15 @@ dialog .row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
       <button type="button" id="eSave">Salvar</button>
     </div>
   </form>
+</dialog>
+
+<dialog id="ndlg">
+  <h2>nomes</h2>
+  <div class="f">
+    <div class="na"><label for="nA">Pessoa 1</label><input type="text" id="nA" maxlength="20"></div>
+    <div class="nb"><label for="nB">Pessoa 2</label><input type="text" id="nB" maxlength="20"></div>
+  </div>
+  <div class="row"><button type="button" id="nClose">Pronto</button></div>
 </dialog>
 
 <dialog id="cdlg">
@@ -323,7 +326,10 @@ document.getElementById('eDel').onclick = () => {
   }, {icon:'🗑️', kind:'dg'});
 };
 
-/* Nomes */
+/* Nomes (ficam escondidos num pop-up) */
+const ndlg = document.getElementById('ndlg');
+document.getElementById('openNames').onclick = () => ndlg.showModal();
+document.getElementById('nClose').onclick = () => ndlg.close();
 ['a','b'].forEach(w => {
   const i = document.getElementById(w === 'a' ? 'nA' : 'nB');
   i.value = S.names[w];
@@ -357,7 +363,7 @@ async function push(){
 }
 function schedulePush(){ if(!dbUrl) return; dirty = true; clearTimeout(pushT); pushT = setTimeout(push, 600); }
 async function pull(){
-  if(!dbUrl || syncing || dlg.open || cdlg.open) return;
+  if(!dbUrl || syncing || dlg.open || cdlg.open || ndlg.open) return;
   if(document.activeElement && document.activeElement.matches('input')) return;
   syncing = true;
   try{
