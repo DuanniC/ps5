@@ -20,6 +20,9 @@ h2.pname{text-transform:none}
 .names{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 label{font-size:.82rem;color:var(--mut);display:block;margin-bottom:4px}
 input[type=text],input[type=date],select{width:100%;background:#fff;color:var(--tx);border:2px solid var(--line);border-radius:6px;padding:10px 12px;font:inherit}
+input[type=date]{display:block;width:100%;min-width:0;max-width:100%;height:46px;-webkit-appearance:none;appearance:none;text-align:left}
+input[type=date]::-webkit-date-and-time-value{text-align:left;min-width:0}
+main>*,.card,.names>*,.f>*{min-width:0}
 input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--b);outline-offset:2px}
 .na{border-left:6px solid var(--a);padding-left:10px}.nb{border-left:6px solid var(--b);padding-left:10px}
 button{font:inherit;font-weight:700;cursor:pointer;color:var(--pur);background:#fff;border:2px solid var(--pur);border-radius:999px;padding:10px 22px;box-shadow:3px 3px 0 var(--pur);transition:transform .1s,box-shadow .1s;text-transform:lowercase}
@@ -55,9 +58,11 @@ button.danger{color:var(--bad);border-color:var(--bad)}
 .hint{font-size:.78rem;color:var(--mut)}
 .pill{display:inline-block;border:2px solid var(--brown);border-radius:12px;background:#f4efff;padding:6px 12px;color:var(--brown);line-height:1.4}
 .pill::before{content:"✱ ";font-weight:700}
-dialog{margin:auto;max-height:92vh;overflow:auto;background:var(--paper);color:var(--tx);border:3px solid var(--pur);border-radius:10px;padding:22px;width:min(92vw,400px);box-shadow:6px 6px 0 var(--pur)}
+dialog{margin:auto;max-height:92vh;overflow-y:auto;overflow-x:hidden;background:var(--paper);color:var(--tx);border:3px solid var(--pur);border-radius:10px;padding:22px;width:min(92vw,400px);box-shadow:6px 6px 0 var(--pur)}
 dialog::backdrop{background:#2b2150cc;backdrop-filter:blur(3px)}
-dialog .f{display:grid;gap:10px;margin:12px 0}
+dialog form,dialog .f>div{min-width:0;width:100%}
+dialog .f{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin:12px 0}
+dialog input,dialog select{width:100%;max-width:100%;min-width:0}
 dialog .row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 #cdlg{text-align:center;padding:28px 22px 22px}
 #cdlg[open]{animation:pop .2s ease-out}
