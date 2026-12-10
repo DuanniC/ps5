@@ -75,10 +75,6 @@ dialog .row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 #cNo{background:#fff;border-color:var(--line);color:var(--mut);box-shadow:3px 3px 0 var(--line)}
 #cYes.go{background:var(--pur);color:#fff;border-color:var(--brown);box-shadow:3px 3px 0 var(--brown)}
 #cYes.dg{background:var(--bad);color:#fff;border-color:var(--brown);box-shadow:3px 3px 0 var(--brown)}
-details{margin-top:10px}summary{cursor:pointer;color:var(--pur);font-weight:700}
-ol{margin:10px 0 0 20px;line-height:1.7;font-size:.88rem}
-code{background:#fff;border:1px solid #ddd3f3;border-radius:4px;padding:1px 5px;font-size:.78rem;word-break:break-all}
-.dbrow{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 8px}.dbrow input{flex:1;min-width:200px}
 @media(max-width:680px){.cols{grid-template-columns:1fr}.names{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -105,27 +101,6 @@ code{background:#fff;border:1px solid #ddd3f3;border-radius:4px;padding:1px 5px;
   <section class="card">
     <h2>Histórico por períodos</h2>
     <div class="cols" id="history"></div>
-  </section>
-  <section class="card">
-    <h2>banco de dados</h2>
-    <p class="hint">Sem banco, os dados ficam só neste aparelho. Com o banco, todo mundo vê o mesmo histórico.</p>
-    <div class="dbrow">
-      <input type="text" id="dbUrl" placeholder="https://seu-projeto-default-rtdb.firebaseio.com" autocomplete="off">
-      <button id="dbOn">Conectar</button>
-      <button class="ghost" id="dbOff">Desconectar</button>
-    </div>
-    <p class="hint dbstat"></p>
-    <details>
-      <summary>como criar o banco (grátis, 3 minutos)</summary>
-      <ol>
-        <li>Entre em <code>console.firebase.google.com</code> com uma conta Google e crie um projeto (pode desligar o Analytics).</li>
-        <li>No menu, abra <b>Build → Realtime Database</b> e clique em <b>Criar banco de dados</b> (modo teste).</li>
-        <li>Na aba <b>Regras</b>, cole <code>{"rules":{".read":true,".write":true}}</code> e clique em <b>Publicar</b>.</li>
-        <li>Na aba <b>Dados</b>, copie o endereço que aparece no topo (começa com https://) e cole acima.</li>
-        <li>Faça o mesmo em cada aparelho, ou cole o endereço em <code>DB_FIXO</code> no começo do script e envie o arquivo já configurado.</li>
-      </ol>
-      <p class="hint" style="margin-top:8px">Quem tiver o endereço consegue ler e alterar os dados. Para controlar o PS5 isso costuma bastar, mas não compartilhe o link publicamente.</p>
-    </details>
   </section>
 </main>
 
@@ -349,12 +324,9 @@ document.getElementById('eDel').onclick = () => {
 });
 
 /* Banco de dados (Firebase Realtime Database via REST) */
-const DB_FIXO = 'https://ps5-e34e8-default-rtdb.firebaseio.com';   // opcional: cole aqui o endereço do banco para não precisar digitar em cada aparelho
-const DBK = 'ps5-dburl';
-let dbUrl = '', dirty = false, pushT = null, syncing = false;
-try{ dbUrl = localStorage.getItem(DBK) || ''; }catch(e){}
-dbUrl = dbUrl || DB_FIXO;
-const cleanUrl = u => u.trim().replace(/\/ps5\.json$/,'').replace(/\/+$/,'');
+// Endereço do Firebase Realtime Database (configuração fixa, não aparece na página)
+const DB_URL = 'https://ps5-e34e8-default-rtdb.firebaseio.com';
+let dbUrl = DB_URL.replace(/\/+$/,''), dirty = false, pushT = null, syncing = false;
 const endpoint = () => dbUrl + '/ps5.json';
 function dbStatus(t){ document.querySelectorAll('.dbstat').forEach(e => e.textContent = t); }
 const hora = () => new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
@@ -398,19 +370,6 @@ async function pull(){
   }catch(e){ dbStatus('sem conexão com o banco: usando os dados deste aparelho'); }
   finally{ syncing = false; }
 }
-document.getElementById('dbUrl').value = dbUrl;
-document.getElementById('dbOn').onclick = () => {
-  const u = cleanUrl(document.getElementById('dbUrl').value);
-  if(!/^https:\/\/.+/.test(u)){ note('Cole o endereço completo do banco, começando com https://'); return; }
-  dbUrl = u; document.getElementById('dbUrl').value = u;
-  try{ localStorage.setItem(DBK, u); }catch(e){}
-  dbStatus('conectando...'); pull();
-};
-document.getElementById('dbOff').onclick = () => {
-  dbUrl = ''; dirty = false; document.getElementById('dbUrl').value = '';
-  try{ localStorage.removeItem(DBK); }catch(e){}
-  dbStatus('sem banco: dados salvos só neste aparelho');
-};
 dbStatus(dbUrl ? 'conectando ao banco...' : 'sem banco: dados salvos só neste aparelho');
 
 render();
