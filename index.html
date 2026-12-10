@@ -2,11 +2,14 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>Controle do PS5</title>
 <style>
 :root{--bg:#f7f2ee;--card:#efe9fa;--paper:#fffdfb;--line:#b9a8e6;--tx:#2a1f3d;--mut:#7a6a9a;--pur:#5b3fc4;--brown:#3a2418;--a:#5b3fc4;--b:#0e8f9c;--bad:#c8283f;--ok:#1b8a52;--sh:#d3c7f0}
 *{box-sizing:border-box;margin:0}
+html,body{max-width:100%;overflow-x:hidden;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{touch-action:pan-y;overscroll-behavior-x:none}
+input,select,textarea{font-size:16px!important}
 body{font-family:Verdana,Tahoma,"Segoe UI",sans-serif;font-size:15px;color:var(--tx);min-height:100vh;padding:22px 16px 70px;
 background:var(--bg) radial-gradient(#e6dcf5 1.5px,transparent 1.6px) 0 0/20px 20px}
 main{max-width:960px;margin:0 auto;display:grid;gap:18px}
@@ -261,7 +264,7 @@ function renderHistory(){
   document.querySelectorAll('#history button[data-id]').forEach(b => b.onclick = () => openEdit(b.dataset.id));
 }
 
-function render(){ renderCurrent(); renderSummary(); renderHistory(); }
+function render(){ const y = window.scrollY; renderCurrent(); renderSummary(); renderHistory(); window.scrollTo(0, y); }
 
 /* Janela de confirmação/aviso dentro da página (sem confirm/alert do navegador) */
 const cdlg = document.getElementById('cdlg');
