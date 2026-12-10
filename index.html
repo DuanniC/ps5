@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Controle do PS5</title>
+<style>
+:root{--bg:#f7f2ee;--card:#efe9fa;--paper:#fffdfb;--line:#b9a8e6;--tx:#2a1f3d;--mut:#7a6a9a;--pur:#5b3fc4;--brown:#3a2418;--a:#5b3fc4;--b:#0e8f9c;--bad:#c8283f;--ok:#1b8a52;--sh:#d3c7f0}
+*{box-sizing:border-box;margin:0}
+body{font-family:Verdana,Tahoma,"Segoe UI",sans-serif;font-size:15px;color:var(--tx);min-height:100vh;padding:22px 16px 70px;
+background:var(--bg) radial-gradient(#e6dcf5 1.5px,transparent 1.6px) 0 0/20px 20px}
+main{max-width:960px;margin:0 auto;display:grid;gap:18px}
+header{text-align:center;padding:10px 0 4px}
+h1{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:clamp(2.6rem,11vw,5rem);line-height:1;color:var(--brown);letter-spacing:-2px;text-transform:lowercase}
+.sym{display:block;color:var(--pur);letter-spacing:10px;margin-bottom:8px;font-size:1rem}
+.sub{margin-top:12px;color:var(--brown);max-width:480px;margin-inline:auto;line-height:1.5}
+h2{font-family:Georgia,"Times New Roman",serif;font-size:1.35rem;color:var(--pur);margin-bottom:12px;text-transform:lowercase}
+h2.pname{text-transform:none}
+.card{background:var(--card);border:2px solid var(--line);border-radius:8px;padding:18px;box-shadow:4px 4px 0 var(--sh)}
+.names{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+label{font-size:.82rem;color:var(--mut);display:block;margin-bottom:4px}
+input[type=text],input[type=date],select{width:100%;background:#fff;color:var(--tx);border:2px solid var(--line);border-radius:6px;padding:10px 12px;font:inherit}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--b);outline-offset:2px}
+.na{border-left:6px solid var(--a);padding-left:10px}.nb{border-left:6px solid var(--b);padding-left:10px}
+button{font:inherit;font-weight:700;cursor:pointer;color:var(--pur);background:#fff;border:2px solid var(--pur);border-radius:999px;padding:10px 22px;box-shadow:3px 3px 0 var(--pur);transition:transform .1s,box-shadow .1s;text-transform:lowercase}
+button:active{transform:translate(3px,3px);box-shadow:0 0 0 var(--pur)}
+button.ghost{background:transparent;border:2px solid var(--line);box-shadow:none;color:var(--mut);padding:5px 14px;font-size:.8rem}
+button.ghost:active{transform:none}
+button.big{font-size:1.2rem;padding:14px 36px;background:var(--pur);color:#fff;box-shadow:4px 4px 0 var(--brown);border-color:var(--brown)}
+button.danger{color:var(--bad);border-color:var(--bad)}
+.now{border:3px solid var(--c);box-shadow:6px 6px 0 var(--c);background:var(--paper)}
+.who{font-family:Georgia,"Times New Roman",serif;font-size:clamp(2.4rem,10vw,4rem);line-height:1.1;color:var(--c)}
+.grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:16px 0}
+.stat{background:#fff;border:2px solid #ddd3f3;border-radius:6px;padding:10px 12px}
+.stat small{color:var(--mut);display:block;font-size:.76rem;margin-bottom:2px}
+.stat b{font-size:1.2rem}
+.led{display:inline-block;background:#0b0b0b;color:#39ff6a;font-family:"Courier New",monospace;letter-spacing:4px;padding:2px 10px;border-radius:4px;border:3px solid #cfc2ee;text-shadow:0 0 8px #39ff6a99;font-size:1.7rem!important}
+.late{color:var(--bad)}.okc{color:var(--ok)}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.pick input{position:absolute;opacity:0}
+.pick div{position:relative}
+.pick label{margin:0;text-align:center;padding:14px;border:2px solid var(--line);border-radius:8px;background:#fff;color:var(--tx);font-weight:700;font-size:1rem;cursor:pointer}
+.pick input:checked+label{border-color:var(--c);box-shadow:3px 3px 0 var(--c);color:var(--c)}
+.pick input:focus-visible+label{outline:3px solid var(--b)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.per{background:var(--paper);border:2px solid #ddd3f3;border-left:7px solid var(--c);border-radius:6px;padding:12px;margin-bottom:10px}
+.per .top{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
+.per .dates{font-weight:700}
+.per .meta{color:var(--mut);font-size:.88rem;margin-top:6px;line-height:1.8}
+.tag{font-size:.72rem;padding:2px 9px;border-radius:99px;background:#e8dcff;color:var(--pur);font-weight:700}
+.tag.l{background:#fde4e4;color:var(--bad)}
+.empty{color:var(--mut);font-size:.9rem}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.sum .stat b{font-family:Georgia,serif;font-size:1.7rem;font-weight:700}
+.hint{font-size:.78rem;color:var(--mut)}
+.pill{display:inline-block;border:2px solid var(--brown);border-radius:12px;background:#f4efff;padding:6px 12px;color:var(--brown);line-height:1.4}
+.pill::before{content:"✱ ";font-weight:700}
+dialog{margin:auto;max-height:92vh;overflow:auto;background:var(--paper);color:var(--tx);border:3px solid var(--pur);border-radius:10px;padding:22px;width:min(92vw,400px);box-shadow:6px 6px 0 var(--pur)}
+dialog::backdrop{background:#2b2150cc;backdrop-filter:blur(3px)}
+dialog .f{display:grid;gap:10px;margin:12px 0}
+dialog .row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+#cdlg{text-align:center;padding:28px 22px 22px}
+#cdlg[open]{animation:pop .2s ease-out}
+@keyframes pop{from{transform:scale(.92);opacity:0}to{transform:none;opacity:1}}
+.cico{width:60px;height:60px;margin:0 auto 12px;border-radius:50%;display:grid;place-items:center;font-size:1.7rem;background:var(--card);border:2px solid var(--pur);box-shadow:3px 3px 0 var(--sh)}
+#cTitle{font-size:1.5rem;margin-bottom:8px}
+#cMsg{color:var(--mut);line-height:1.6}
+#cMsg b{color:var(--tx)}
+.swap{display:flex;align-items:center;justify-content:center;gap:10px;margin:12px 0 14px;flex-wrap:wrap}
+.swap .pn{padding:9px 16px;border-radius:8px;background:#fff;border:2px solid var(--c);box-shadow:3px 3px 0 var(--c);color:var(--c);font-family:Georgia,serif;font-weight:700;font-size:1.2rem}
+.swap .ar{font-size:1.5rem;color:var(--pur)}
+.cbtns{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px}
+.cbtns.one{grid-template-columns:1fr}
+.cbtns button{width:100%;padding:13px}
+#cNo{background:#fff;border-color:var(--line);color:var(--mut);box-shadow:3px 3px 0 var(--line)}
+#cYes.go{background:var(--pur);color:#fff;border-color:var(--brown);box-shadow:3px 3px 0 var(--brown)}
+#cYes.dg{background:var(--bad);color:#fff;border-color:var(--brown);box-shadow:3px 3px 0 var(--brown)}
+details{margin-top:10px}summary{cursor:pointer;color:var(--pur);font-weight:700}
+ol{margin:10px 0 0 20px;line-height:1.7;font-size:.88rem}
+code{background:#fff;border:1px solid #ddd3f3;border-radius:4px;padding:1px 5px;font-size:.78rem;word-break:break-all}
+.dbrow{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 8px}.dbrow input{flex:1;min-width:200px}
+@media(max-width:680px){.cols{grid-template-columns:1fr}.names{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <header><span class="sym">♡ ✧ ♡</span><h1>controle do ps5</h1><p class="sub">quem está com o ps5, há quantos dias e quando precisa devolver.</p><p class="hint dbstat" style="margin-top:8px"></p></header>
+
+  <section class="card">
+    <h2>Nomes</h2>
+    <div class="names">
+      <div class="na"><label for="nA">Pessoa 1</label><input type="text" id="nA" maxlength="20"></div>
+      <div class="nb"><label for="nB">Pessoa 2</label><input type="text" id="nB" maxlength="20"></div>
+    </div>
+  </section>
+
+  <section id="current"></section>
+
+  <section class="card">
+    <h2>Resumo geral</h2>
+    <div class="sum" id="summary"></div>
+  </section>
+
+  <section class="card">
+    <h2>Histórico por períodos</h2>
+    <div class="cols" id="history"></div>
+  </section>
+  <section class="card">
+    <h2>banco de dados</h2>
+    <p class="hint">Sem banco, os dados ficam só neste aparelho. Com o banco, todo mundo vê o mesmo histórico.</p>
+    <div class="dbrow">
+      <input type="text" id="dbUrl" placeholder="https://seu-projeto-default-rtdb.firebaseio.com" autocomplete="off">
+      <button id="dbOn">Conectar</button>
+      <button class="ghost" id="dbOff">Desconectar</button>
+    </div>
+    <p class="hint dbstat"></p>
+    <details>
+      <summary>como criar o banco (grátis, 3 minutos)</summary>
+      <ol>
+        <li>Entre em <code>console.firebase.google.com</code> com uma conta Google e crie um projeto (pode desligar o Analytics).</li>
+        <li>No menu, abra <b>Build → Realtime Database</b> e clique em <b>Criar banco de dados</b> (modo teste).</li>
+        <li>Na aba <b>Regras</b>, cole <code>{"rules":{".read":true,".write":true}}</code> e clique em <b>Publicar</b>.</li>
+        <li>Na aba <b>Dados</b>, copie o endereço que aparece no topo (começa com https://) e cole acima.</li>
+        <li>Faça o mesmo em cada aparelho, ou cole o endereço em <code>DB_FIXO</code> no começo do script e envie o arquivo já configurado.</li>
+      </ol>
+      <p class="hint" style="margin-top:8px">Quem tiver o endereço consegue ler e alterar os dados. Para controlar o PS5 isso costuma bastar, mas não compartilhe o link publicamente.</p>
+    </details>
+  </section>
+</main>
+
+<dialog id="dlg">
+  <form method="dialog" id="editForm" onsubmit="return false">
+    <h2>Corrigir período</h2>
+    <div class="f">
+      <div><label for="eWho">Quem ficou</label><select id="eWho"></select></div>
+      <div><label for="eStart">Data em que pegou</label><input type="date" id="eStart"></div>
+      <div><label for="eEnd">Data da devolução</label><input type="date" id="eEnd"><span class="hint">Deixe vazio se ainda está com o PS5.</span></div>
+      <div id="eErr" class="late" role="alert"></div>
+    </div>
+    <div class="row">
+      <button type="button" class="ghost danger" id="eDel">Excluir</button>
+      <button type="button" class="ghost" id="eCancel">Cancelar</button>
+      <button type="button" id="eSave">Salvar</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="cdlg">
+  <div class="cico" id="cIco">!</div>
+  <h2 id="cTitle"></h2>
+  <div id="cMsg" style="white-space:pre-line"></div>
+  <div class="cbtns" id="cBtns">
+    <button type="button" id="cNo">Cancelar</button>
+    <button type="button" id="cYes">Confirmar</button>
+  </div>
+</dialog>
+
+<script>
+const KEY = 'ps5-controle-v1';
+let S = load();
+
+function load(){
+  try{
+    const r = JSON.parse(localStorage.getItem(KEY));
+    if(r && r.names && Array.isArray(r.periods)) return r;
+  }catch(e){}
+  return {names:{a:'Duanni', b:'Rick'}, periods:[]};
+}
+function save(){ S.ts = Date.now(); try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} schedulePush(); }
+
+const p2 = n => String(n).padStart(2,'0');
+const today = () => { const n = new Date(); return n.getFullYear()+'-'+p2(n.getMonth()+1)+'-'+p2(n.getDate()); };
+const ms = s => { const [y,m,d] = s.split('-').map(Number); return Date.UTC(y,m-1,d); };
+const diff = (a,b) => Math.round((ms(b)-ms(a))/864e5);
+const fmt = s => { const [y,m,d] = s.split('-'); return d+'/'+m+'/'+y; };
+function due(s){
+  const [y,m,d] = s.split('-').map(Number);
+  const dim = new Date(Date.UTC(y,m+1,0)).getUTCDate();
+  return new Date(Date.UTC(y,m,Math.min(d,dim))).toISOString().slice(0,10);
+}
+function stats(p){
+  const end = p.end || today();
+  const dv = due(p.start);
+  return {days: Math.max(0,diff(p.start,end)), late: Math.max(0,diff(dv,end)), due: dv};
+}
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const other = w => w === 'a' ? 'b' : 'a';
+const nm = w => S.names[w] || (w === 'a' ? 'Pessoa 1' : 'Pessoa 2');
+const col = w => w === 'a' ? 'var(--a)' : 'var(--b)';
+const plural = n => n + (n === 1 ? ' dia' : ' dias');
+const sorted = () => S.periods.slice().sort((x,y) => x.start.localeCompare(y.start));
+const open = () => S.periods.find(p => !p.end);
+
+function renderCurrent(){
+  const el = document.getElementById('current');
+  const cur = open();
+  if(!cur){
+    el.innerHTML = `<div class="card">
+      <h2>${S.periods.length ? 'Nenhum período em andamento' : 'Quem está com o PS5?'}</h2>
+      <div class="pick">
+        <div style="--c:var(--a)"><input type="radio" name="w" id="wa" value="a" checked><label for="wa">${esc(nm('a'))}</label></div>
+        <div style="--c:var(--b)"><input type="radio" name="w" id="wb" value="b"><label for="wb">${esc(nm('b'))}</label></div>
+      </div>
+      <label for="sd">Data em que pegou</label>
+      <input type="date" id="sd" min="2026-08-01" value="${today()}" style="margin-bottom:12px">
+      <button id="go">Iniciar período</button>
+      <p class="hint pill" style="margin-top:14px">A devolução prevista será calculada automaticamente (1 mês depois).</p>
+    </div>`;
+    document.getElementById('go').onclick = () => {
+      const w = document.querySelector('input[name=w]:checked').value;
+      const d = document.getElementById('sd').value;
+      if(!d){ note('Informe a data em que pegou.'); return; }
+      S.periods.push({id: Date.now()+'', who: w, start: d, end: null});
+      save(); render();
+    };
+    return;
+  }
+  const s = stats(cur);
+  el.innerHTML = `<div class="card now" style="--c:${col(cur.who)}">
+    <small class="hint">Agora com o PS5</small>
+    <div class="who">${esc(nm(cur.who))}</div>
+    <div class="grid4">
+      <div class="stat"><small>Pegou em</small><b>${fmt(cur.start)}</b></div>
+      <div class="stat"><small>Devolução prevista</small><b>${fmt(s.due)}</b></div>
+      <div class="stat"><small>Está com ele há</small><b class="led">${String(s.days).padStart(2,"0")}</b> <small style="display:inline">${s.days===1?"dia":"dias"}</small></div>
+      <div class="stat"><small>Atraso</small><b class="${s.late ? 'late' : 'okc'}">${s.late ? plural(s.late) : 'No prazo'}</b></div>
+    </div>
+    <button class="big" id="ret">Devolveu</button>
+    <p class="hint pill" style="margin-top:14px">Ao clicar, a devolução é registrada hoje e o PS5 passa para ${esc(nm(other(cur.who)))}.</p>
+  </div>`;
+  document.getElementById('ret').onclick = () => {
+    const t = today();
+    if(t < cur.start){ note('A data de retirada é no futuro. Corrija o período antes de devolver.'); return; }
+    const r = stats({start: cur.start, end: t});
+    const html = `<div class="swap"><span class="pn" style="--c:${col(cur.who)}">${esc(nm(cur.who))}</span><span class="ar">➜</span><span class="pn" style="--c:${col(other(cur.who))}">${esc(nm(other(cur.who)))}</span></div>
+      <b>${esc(nm(cur.who))}</b> devolve o PS5 hoje, <b>${fmt(t)}</b>.<br>
+      ${plural(r.days)} com o aparelho · ${r.late ? '<span class="late"><b>'+plural(r.late)+' de atraso</b></span>' : '<span class="okc"><b>sem atraso</b></span>'}<br>
+      O PS5 passa para <b>${esc(nm(other(cur.who)))}</b> hoje.`;
+    ask('Registrar devolução', '', 'Devolveu', () => {
+      cur.end = t;
+      S.periods.push({id: Date.now()+'', who: other(cur.who), start: t, end: null});
+      save(); render();
+    }, {icon:'🎮', html, kind:'go'});
+    return;
+  };
+}
+
+function renderSummary(){
+  const tot = {a:0, b:0};
+  S.periods.forEach(p => { tot[p.who] += stats(p).days; });
+  const cur = open();
+  const dif = Math.abs(tot.a - tot.b);
+  const lead = tot.a === tot.b ? 'Empatados' : (tot.a > tot.b ? nm('a') : nm('b')) + ' ficou mais';
+  document.getElementById('summary').innerHTML = `
+    <div class="stat" style="border-left:5px solid var(--a)"><small>Total de ${esc(nm('a'))}</small><b>${plural(tot.a)}</b></div>
+    <div class="stat" style="border-left:5px solid var(--b)"><small>Total de ${esc(nm('b'))}</small><b>${plural(tot.b)}</b></div>
+    <div class="stat"><small>Diferença</small><b>${plural(dif)}</b><small>${esc(lead)}</small></div>
+    <div class="stat"><small>Com o PS5 agora</small><b>${cur ? esc(nm(cur.who)) : '—'}</b></div>`;
+}
+
+function renderHistory(){
+  const list = sorted();
+  document.getElementById('history').innerHTML = ['a','b'].map(w => {
+    const items = list.filter(p => p.who === w);
+    const body = items.length ? items.map(p => {
+      const s = stats(p);
+      return `<div class="per" style="--c:${col(w)}">
+        <div class="top">
+          <span class="dates">${fmt(p.start)} ${p.end ? 'a '+fmt(p.end) : 'até o momento'}</span>
+          <button class="ghost" data-id="${p.id}">Editar</button>
+        </div>
+        <div class="meta">${p.end ? plural(s.days) : 'Em andamento: '+plural(s.days)}
+          ${s.late ? ' <span class="tag l">'+plural(s.late)+' de atraso</span>' : (p.end ? ' <span class="tag">sem atraso</span>' : '')}
+          ${p.end ? '' : ' <span class="tag">contando</span>'}
+        </div>
+      </div>`;
+    }).join('') : '<p class="empty">Nenhum período ainda.</p>';
+    return `<div><h2 class="pname" style="color:${col(w)}">${esc(nm(w))}</h2>${body}</div>`;
+  }).join('');
+  document.querySelectorAll('#history button[data-id]').forEach(b => b.onclick = () => openEdit(b.dataset.id));
+}
+
+function render(){ renderCurrent(); renderSummary(); renderHistory(); }
+
+/* Janela de confirmação/aviso dentro da página (sem confirm/alert do navegador) */
+const cdlg = document.getElementById('cdlg');
+function ask(title, msg, yes, onYes, o){
+  o = o || {};
+  document.getElementById('cIco').textContent = o.icon || '!';
+  document.getElementById('cTitle').textContent = title;
+  document.getElementById('cMsg').innerHTML = o.html || esc(msg);
+  const y = document.getElementById('cYes'), n = document.getElementById('cNo');
+  y.textContent = yes || 'Confirmar';
+  y.className = o.kind || '';
+  n.style.display = onYes ? '' : 'none';
+  document.getElementById('cBtns').className = 'cbtns' + (onYes ? '' : ' one');
+  y.onclick = () => { cdlg.close(); if(onYes) onYes(); };
+  n.onclick = () => cdlg.close();
+  cdlg.showModal();
+}
+const note = (msg) => ask('Atenção', msg, 'Ok', null);
+
+/* Edição */
+const dlg = document.getElementById('dlg');
+let editing = null;
+function openEdit(id){
+  editing = S.periods.find(p => p.id === id);
+  if(!editing) return;
+  document.getElementById('eWho').innerHTML = `<option value="a">${esc(nm('a'))}</option><option value="b">${esc(nm('b'))}</option>`;
+  document.getElementById('eWho').value = editing.who;
+  document.getElementById('eStart').value = editing.start;
+  document.getElementById('eEnd').value = editing.end || '';
+  document.getElementById('eErr').textContent = '';
+  dlg.showModal();
+}
+document.getElementById('eCancel').onclick = () => dlg.close();
+document.getElementById('eSave').onclick = () => {
+  const who = document.getElementById('eWho').value;
+  const st = document.getElementById('eStart').value;
+  const en = document.getElementById('eEnd').value || null;
+  const err = document.getElementById('eErr');
+  if(!st){ err.textContent = 'Informe a data em que pegou.'; return; }
+  if(en && en < st){ err.textContent = 'A devolução não pode ser antes da retirada.'; return; }
+  if(!en && S.periods.some(p => !p.end && p.id !== editing.id)){ err.textContent = 'Já existe outro período em andamento. Informe a data de devolução.'; return; }
+  // mantém o período seguinte encaixado quando a devolução é corrigida
+  if(editing.end && en && editing.end !== en){
+    const nx = S.periods.find(p => p.id !== editing.id && p.start === editing.end);
+    if(nx && (!nx.end || en <= nx.end)) nx.start = en;
+  }
+  Object.assign(editing, {who, start: st, end: en});
+  save(); dlg.close(); render();
+};
+document.getElementById('eDel').onclick = () => {
+  const id = editing.id;
+  dlg.close();
+  ask('Excluir período', 'Excluir este período do histórico?', 'Excluir', () => {
+    S.periods = S.periods.filter(p => p.id !== id);
+    save(); render();
+  }, {icon:'🗑️', kind:'dg'});
+};
+
+/* Nomes */
+['a','b'].forEach(w => {
+  const i = document.getElementById(w === 'a' ? 'nA' : 'nB');
+  i.value = S.names[w];
+  i.addEventListener('input', () => { S.names[w] = i.value.trim(); save(); render(); });
+  i.addEventListener('blur', () => { if(!i.value.trim()){ S.names[w] = w === 'a' ? 'Duanni' : 'Rick'; i.value = S.names[w]; save(); render(); } });
+});
+
+/* Banco de dados (Firebase Realtime Database via REST) */
+const DB_FIXO = 'https://ps5-e34e8-default-rtdb.firebaseio.com';   // opcional: cole aqui o endereço do banco para não precisar digitar em cada aparelho
+const DBK = 'ps5-dburl';
+let dbUrl = '', dirty = false, pushT = null, syncing = false;
+try{ dbUrl = localStorage.getItem(DBK) || ''; }catch(e){}
+dbUrl = dbUrl || DB_FIXO;
+const cleanUrl = u => u.trim().replace(/\/ps5\.json$/,'').replace(/\/+$/,'');
+const endpoint = () => dbUrl + '/ps5.json';
+function dbStatus(t){ document.querySelectorAll('.dbstat').forEach(e => e.textContent = t); }
+const hora = () => new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+
+function normalize(r){
+  r = r || {};
+  const n = r.names || {};
+  let per = r.periods || [];
+  if(!Array.isArray(per)) per = Object.values(per);
+  per = per.filter(Boolean).map(x => ({id:String(x.id), who:x.who, start:x.start, end:x.end || null}));
+  return {names:{a:n.a || 'Duanni', b:n.b || 'Rick'}, periods:per, ts:r.ts || 0};
+}
+async function push(){
+  if(!dbUrl) return;
+  try{
+    const r = await fetch(endpoint(), {method:'PUT', headers:{'Content-Type':'application/json'}, body:JSON.stringify(S)});
+    if(!r.ok) throw new Error(r.status);
+    dirty = false; dbStatus('banco conectado, salvo às '+hora());
+  }catch(e){ dirty = true; dbStatus('sem conexão com o banco: salvo só neste aparelho (tenta de novo sozinho)'); }
+}
+function schedulePush(){ if(!dbUrl) return; dirty = true; clearTimeout(pushT); pushT = setTimeout(push, 600); }
+async function pull(){
+  if(!dbUrl || syncing || dlg.open || cdlg.open) return;
+  if(document.activeElement && document.activeElement.matches('input')) return;
+  syncing = true;
+  try{
+    if(dirty){ await push(); return; }
+    const r = await fetch(endpoint());
+    if(!r.ok) throw new Error(r.status);
+    const raw = await r.json();
+    if(raw === null){ await push(); return; }
+    const rem = normalize(raw);
+    if(rem.ts > (S.ts || 0)){
+      S = rem;
+      try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){}
+      document.getElementById('nA').value = S.names.a;
+      document.getElementById('nB').value = S.names.b;
+      render();
+    }else if(rem.ts < (S.ts || 0)){ await push(); return; }
+    dbStatus('banco conectado, atualizado às '+hora());
+  }catch(e){ dbStatus('sem conexão com o banco: usando os dados deste aparelho'); }
+  finally{ syncing = false; }
+}
+document.getElementById('dbUrl').value = dbUrl;
+document.getElementById('dbOn').onclick = () => {
+  const u = cleanUrl(document.getElementById('dbUrl').value);
+  if(!/^https:\/\/.+/.test(u)){ note('Cole o endereço completo do banco, começando com https://'); return; }
+  dbUrl = u; document.getElementById('dbUrl').value = u;
+  try{ localStorage.setItem(DBK, u); }catch(e){}
+  dbStatus('conectando...'); pull();
+};
+document.getElementById('dbOff').onclick = () => {
+  dbUrl = ''; dirty = false; document.getElementById('dbUrl').value = '';
+  try{ localStorage.removeItem(DBK); }catch(e){}
+  dbStatus('sem banco: dados salvos só neste aparelho');
+};
+dbStatus(dbUrl ? 'conectando ao banco...' : 'sem banco: dados salvos só neste aparelho');
+
+render();
+// contador automático: atualiza a cada minuto e ao voltar para a aba (pega a virada do dia)
+setInterval(() => { if(!dlg.open && !cdlg.open && !document.activeElement.matches('input')) render(); }, 60000);
+document.addEventListener('visibilitychange', () => { if(!document.hidden){ if(!dlg.open) render(); pull(); } });
+pull();
+setInterval(pull, 20000);
+</script>
+</body>
+</html>
